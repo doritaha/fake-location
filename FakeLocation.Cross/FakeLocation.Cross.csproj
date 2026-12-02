@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- FakeLocation for Linux and macOS (Avalonia). Windows uses the WPF project next door. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>FakeLocation</AssemblyName>
+    <RootNamespace>FakeLocation</RootNamespace>
+    <NoWarn>CA1416</NoWarn>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationManifest />
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- shared with the Windows app -->
+    <Compile Include="..\FakeLocation\IpMatch.cs" Link="Shared\IpMatch.cs" />
+    <Compile Include="..\FakeLocation\TimeSync.cs" Link="Shared\TimeSync.cs" />
+    <Compile Include="..\FakeLocation\NativeHost.cs" Link="Shared\NativeHost.cs" />
+  </ItemGroup>
+</Project>

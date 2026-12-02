@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "تغییر لوکیشن (FakeLocation)",
+  "version": "1.0.0",
+  "description": "لوکیشنی که سایت‌ها از مرورگر می‌گیرند را روی هر نقطه دلخواه می‌گذارد؛ هماهنگ با برنامه FakeLocation ویندوز.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy1ns72L18B7YYN7XWObGE7WUYzhSDn7X4UeA2lKBmQa5mFuJYfZwh1NDocfYkVQDyH43vlKCrjBCgjhtZWdghm7wkpfpqkvc6hI+QPDiCrCgDDffr5YH98XkvjgK9o9Ji8fi7OfuBW+r1099nGDKilkeGw9tV9UY80gPYPfg0tnwHlFA6Sxl0Bf9rfQ2Ps5tpVkyuchYqXnn4tv9lDHYunUwVbKMJJ57zDiglrPfWm+8lNMwYPegBz3LYrts8S3B6uMfycAjQ0RXXFqd0UuwbAuwVXcClSmlZNTL7FskaNFt/PxcVcpr53ce8BBNli2AQoGfHj4+mcYrEdi10Gv+VQIDAQAB",
+  "permissions": ["storage", "nativeMessaging", "alarms"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "تغییر لوکیشن" },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["inject.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "world": "MAIN"
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<Window x:Class="FakeLocation.ClockWidget"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ساعت‌ها" SizeToContent="WidthAndHeight" WindowStyle="None" AllowsTransparency="True"
+        Background="Transparent" Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        FlowDirection="RightToLeft" FontFamily="Segoe UI, Tahoma" ShowActivated="False">
+    <Border x:Name="Frame" CornerRadius="14" Padding="14,10,14,12" Margin="8" BorderThickness="1" BorderBrush="#33FFFFFF"
+            Cursor="SizeAll" MouseLeftButtonDown="Frame_MouseLeftButtonDown">
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" Opacity="0.94">
+                <GradientStop Color="#0E7490" Offset="0"/>
+                <GradientStop Color="#1E3A8A" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Opacity="0.35"/>
+        </Border.Effect>
+        <Border.ContextMenu>
+            <ContextMenu FlowDirection="RightToLeft">
+                <MenuItem Header="باز کردن برنامه" Click="Open_Click"/>
+                <MenuItem x:Name="CompactItem" Header="حالت جمع‌وجور" IsCheckable="True" Click="Compact_Click"/>
+                <Separator/>
+                <MenuItem Header="بستن ویجت" Click="Close_Click"/>
+            </ContextMenu>
+        </Border.ContextMenu>
+        <StackPanel>
+            <DockPanel Margin="0,0,0,4">
+                <TextBlock Text="🕒" Foreground="White" FontSize="12" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CloseBtn" Text="✕" Foreground="#CCFFFFFF" FontSize="12" Cursor="Hand" DockPanel.Dock="Left"
+                           HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="بستن ویجت"
+                           MouseLeftButtonUp="CloseBtn_MouseLeftButtonUp" Padding="4,0"/>
+            </DockPanel>
+            <ItemsControl x:Name="Rows">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,3">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" MinWidth="78"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="{Binding Name}" Foreground="White" FontSize="13" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Day}" Foreground="#B3FFFFFF" FontSize="11"
+                                           Visibility="{Binding DayVisibility}"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="White" FontSize="{Binding Size}"
+                                       FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FlowDirection="LeftToRight" TextAlignment="Left" VerticalAlignment="Center"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</Window>
