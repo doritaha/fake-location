@@ -1,6 +1,6 @@
 ﻿; Inno Setup script — FakeLocation for Windows (per-user install, no admin needed)
 #define AppName "FakeLocation"
-#define AppVersion "1.2.0"
+#define AppVersion "1.2.1"
 
 [Setup]
 AppId={{6D2B6F1E-6C55-4D8E-9C1B-FA4E10C47A01}

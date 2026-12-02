@@ -6,7 +6,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
 OUT = os.path.join(ROOT, "release")
 EXT = os.path.join(ROOT, "extension")
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 os.makedirs(OUT, exist_ok=True)
 
 LINUX_INSTALL = r'''#!/bin/sh

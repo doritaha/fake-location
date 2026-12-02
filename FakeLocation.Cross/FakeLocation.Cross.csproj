@@ -20,5 +20,6 @@
     <Compile Include="..\FakeLocation\IpMatch.cs" Link="Shared\IpMatch.cs" />
     <Compile Include="..\FakeLocation\TimeSync.cs" Link="Shared\TimeSync.cs" />
     <Compile Include="..\FakeLocation\NativeHost.cs" Link="Shared\NativeHost.cs" />
+    <Compile Include="..\FakeLocation\FirefoxPrefs.cs" Link="Shared\FirefoxPrefs.cs" />
   </ItemGroup>
 </Project>

@@ -51,6 +51,7 @@ public partial class App : Application
                 case "lock":
                     var arg = e.Args.Length > 1 ? e.Args[1].ToLowerInvariant() : "status";
                     if (arg == "status") { Console.WriteLine($"\nlock: {(SourceLock.IsOn ? "on" : "off")}"); break; }
+                    if (arg == "scripts") { foreach (var s in SourceLock.DebugScripts()) Console.WriteLine("\n" + s); break; }
                     if (!SourceLock.IsAdmin)
                     {
                         // Ask for admin (UAC) and run this same command elevated.
@@ -105,6 +106,8 @@ public partial class App : Application
             return;
         }
         try { NativeHost.Register(); } catch { /* browser link is optional */ }
+        // Location set by an older version: make sure Firefox profiles have it too.
+        try { if (LocationCore.GetFake() is { } f) FirefoxPrefs.Apply(f.Lat, f.Lon); } catch { }
 
         var win = new MainWindow(startHidden: hidden);
         var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);

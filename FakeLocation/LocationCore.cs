@@ -30,6 +30,7 @@ public static class LocationCore
     {
         Validate(lat, lon);
         Geolocator.DefaultGeoposition = new BasicGeoposition { Latitude = lat, Longitude = lon };
+        try { FirefoxPrefs.Apply(lat, lon); } catch { /* Firefox not installed */ }
         // Keep the Windows clock on the fake location's local time (all paths: GUI, IP, CLI, browser).
         if (Settings.Load().SyncClock)
         {
@@ -37,7 +38,11 @@ public static class LocationCore
         }
     }
 
-    public static void ClearFake() => Geolocator.DefaultGeoposition = null;
+    public static void ClearFake()
+    {
+        Geolocator.DefaultGeoposition = null;
+        try { FirefoxPrefs.Remove(); } catch { }
+    }
 
     /// <summary>True = Windows has no better source, so apps will get the fake location.</summary>
     public static bool FakeWillBeUsed => Geolocator.IsDefaultGeopositionRecommended;

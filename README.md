@@ -20,7 +20,7 @@ public IP (VPN exit), syncs the system time zone, and shows three city clocks on
 
 | سیستم | فایل | نصب |
 |---|---|---|
-| ویندوز ۱۰ (2004+) / ۱۱، x64 | `FakeLocation-Setup-1.2.0.exe` | دوبار کلیک. بدون ادمین، .NET لازم نیست. حذف از Settings › Apps |
+| ویندوز ۱۰ (2004+) / ۱۱، x64 | `FakeLocation-Setup-1.2.1.exe` | دوبار کلیک. بدون ادمین، .NET لازم نیست. حذف از Settings › Apps |
 | لینوکس x64 | `FakeLocation-linux-x64.tar.gz` | `tar xzf FakeLocation-linux-x64.tar.gz && cd FakeLocation-linux-x64 && ./install.sh` |
 | مک Apple Silicon (M1…M4) | `FakeLocation-macOS-AppleSilicon.zip` | باز کردن zip ← راست‌کلیک روی `install-mac.command` ← Open |
 | مک Intel | `FakeLocation-macOS-Intel.zip` | همان |
@@ -34,6 +34,7 @@ public IP (VPN exit), syncs the system time zone, and shows three city clocks on
 |---|---|---|---|---|
 | برنامه‌های سیستم (Maps، Weather، …) | ویندوز: «Default location» (`Geolocator.DefaultGeoposition`)، لینوکس: GeoClue static source | ✅ | ✅ (GeoClue ۲.۶+) | ❌ اپل اجازه نمی‌دهد |
 | همه اینترنت‌ها (وای‌فای، سیم‌کارت، کابل) | خاموش کردن مکان‌یابی واقعی (Wi-Fi/دکل/IP) و GPS تا فقط لوکیشن جعلی بماند | ✅ (یک بار اجازه ادمین) | ✅ | — |
+| Firefox (و LibreWolf/Waterfox) | `user.js` در همه پروفایل‌ها: `geo.provider.network.url` = data: با مختصات جعلی، منابع سیستم خاموش (بعد از تغییر، Firefox را ببندید و باز کنید) | ✅ | ✅ | ✅ |
 | مرورگرها (Chrome، Edge، Brave) و سایت‌ها مثل gemini.google.com | افزونه `extension` که `navigator.geolocation` را عوض می‌کند و با برنامه هماهنگ می‌شود | ✅ | ✅ | ✅ |
 | هماهنگی با VPN | IP فعلی ← شهر ← نزدیک‌ترین مکان معروف (حداکثر ۱۲۰ کیلومتر) | ✅ | ✅ | ✅ |
 | ساعت سیستم | منطقه زمانی با لوکیشن جعلی عوض می‌شود | ✅ `tzutil` | ✅ `timedatectl` | ✅ (رمز ادمین) |
@@ -114,7 +115,8 @@ python ..\installer\package_unix.py      # → release/
 - نکته شبکه: بعضی کلاینت‌های VPN سوکت‌های IPv6/dual-mode را می‌بندند (خطای 10013)، برای همین درخواست IP اول با IPv4 است.
 - سرویس‌های IP: ipinfo.io، ipwho.is، ip-api.com (به‌ترتیب).
 
-## وضعیت تست (نسخه 1.2.0)
+## وضعیت تست (نسخه 1.2.1)
+- Firefox: تست شده (Firefox با user.js ساخته‌شده توسط برنامه، `navigator.geolocation` = 43.67193, -79.38689).
 - ویندوز ۱۱: کامل (Default location، قفل، هماهنگی با IP، منطقه زمانی، ساعت نوار ابزار، ویجت، نصب‌کننده نصب/حذف بی‌صدا، افزونه روی Edge).
 - لینوکس و مک: رابط کاربری، فارسی، ساعت‌ها و هماهنگی IP روی ویندوز اجرا و تست شده؛ فرمت فایل‌ها (ELF / Mach-O) و مجوز اجرا بررسی شده؛
   **روی دستگاه لینوکس/مک واقعی هنوز اجرا نشده** (GeoClue و تغییر منطقه زمانی آنجا تست نشده).

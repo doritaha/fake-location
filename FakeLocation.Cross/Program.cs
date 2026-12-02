@@ -19,6 +19,7 @@ public static class Program
         if (args.Length > 0) return Cli(args).GetAwaiter().GetResult();
 
         try { NativeHost.Register(); } catch { }
+        try { if (LocationCore.GetFake() is { } f) FirefoxPrefs.Apply(f.Lat, f.Lon); } catch { }
         return AppBuilder.Configure<App>().UsePlatformDetect().LogToTrace()
             .StartWithClassicDesktopLifetime(args);
     }

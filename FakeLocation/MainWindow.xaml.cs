@@ -317,7 +317,7 @@ public partial class MainWindow : Window
                 : $"برنامه‌ها می‌بینند: ⁦{LocationCore.Fmt(r.Lat)}, {LocationCore.Fmt(r.Lon)}⁩ — منبع: {SourceName(r.Source)}، دقت {r.Accuracy:0} متر";
             if (fake is not null && !isFake)
                 ShowWarn(SourceLock.IsOn
-                    ? "قفل روشن است ولی ویندوز هنوز منبع واقعی را می‌دهد؛ چند ثانیه بعد «بررسی دوباره» را بزنید یا یک بار ویندوز را ری‌استارت کنید."
+                    ? "قفل روشن است ولی ویندوز هنوز لوکیشن قبلی وای‌فای را دارد (حافظه موقت). یک بار ویندوز را ری‌استارت کنید؛ اگر باز هم ماند، تیک قفل را بردارید و دوباره بزنید."
                     : "ویندوز الان از منبع واقعی (وای‌فای/سیم‌کارت/GPS/IP) لوکیشن گرفته و لوکیشن جعلی را نادیده می‌گیرد. تیک «همیشه لوکیشن جعلی، روی همه اینترنت‌ها» را بزنید.");
         }
         catch (Exception ex)
@@ -327,6 +327,9 @@ public partial class MainWindow : Window
                 : "خواندن لوکیشن ناموفق بود: " + ex.Message;
         }
         finally { CheckBtn.IsEnabled = true; }
+        if (fake is not null && FirefoxPrefs.NeedsRestart)
+            ShowWarn((WarnBox.Visibility == Visibility.Visible ? WarnText.Text + "\n" : "") +
+                     "Firefox باز است و هنوز لوکیشن قبلی را دارد: Firefox را کامل ببندید و دوباره باز کنید.");
     }
 
     static string SourceName(Windows.Devices.Geolocation.PositionSource s) => s switch

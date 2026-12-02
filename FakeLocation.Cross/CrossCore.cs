@@ -44,6 +44,7 @@ public static class LocationCore
         Directory.CreateDirectory(ConfigDir);
         File.WriteAllText(StatePath, JsonSerializer.Serialize(new State(lat, lon)));
         if (OperatingSystem.IsLinux() && GeoClue.IsSetUp) GeoClue.Write(lat, lon);
+        try { FirefoxPrefs.Apply(lat, lon); } catch { }
         if (Settings.Load().SyncClock)
         {
             try { TimeSync.ApplyFor(lat, lon); } catch { /* user cancelled the password prompt */ }
@@ -53,6 +54,7 @@ public static class LocationCore
     public static void ClearFake()
     {
         if (File.Exists(StatePath)) File.Delete(StatePath);
+        try { FirefoxPrefs.Remove(); } catch { }
         if (OperatingSystem.IsLinux() && GeoClue.IsSetUp) GeoClue.Clear();
     }
 
