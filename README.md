@@ -15,7 +15,8 @@ public IP (VPN exit), syncs the system time zone, and shows three city clocks on
 
 ## دانلود
 
-فایل‌های آماده در بخش **Releases** هستند:
+فایل‌های آماده: **https://github.com/doritaha/fake-location/releases/latest**
+(سورس: [GitHub](https://github.com/doritaha/fake-location) · [GitLab](https://gitlab.telirco.com/tahadorri/fake-location))
 
 | سیستم | فایل | نصب |
 |---|---|---|
