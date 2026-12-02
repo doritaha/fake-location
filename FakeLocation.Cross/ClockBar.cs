@@ -99,6 +99,8 @@ public class ClockBar : Window
             {
                 Text = t.ToString("HH:mm"), Foreground = Brushes.White, FontSize = i == 0 ? 16 : 14,
                 FontWeight = FontWeight.Bold, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight,
+                // tabular digits + fixed width: the bar must not resize when a digit changes
+                FontFeatures = Ui.Tabular, TextAlignment = TextAlignment.Center, MinWidth = i == 0 ? 50 : 44,
             });
             cell.Children.Add(new TextBlock
             {

@@ -98,7 +98,7 @@ public class MainWindow : Window
         for (int i = 0; i < 3; i++)
         {
             _names[i] = new TextBlock { FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, Foreground = i == 0 ? Ui.Accent : Ui.Ink };
-            _times[i] = new TextBlock { FontSize = 28, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, Foreground = i == 0 ? Ui.Accent : Ui.Ink };
+            _times[i] = new TextBlock { FontSize = 28, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight, Foreground = i == 0 ? Ui.Accent : Ui.Ink, FontFeatures = Ui.Tabular };
             _days[i] = new TextBlock { FontSize = 12, Foreground = Ui.Muted, HorizontalAlignment = HorizontalAlignment.Center };
             Control top = i switch { 1 => _c2, 2 => _c3, _ => _names[0] };
             var tile = new Border

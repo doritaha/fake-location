@@ -45,7 +45,8 @@
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding Time}" Foreground="White" FontSize="{Binding Size}"
                                        FontWeight="SemiBold" FontFamily="Segoe UI Variable Display, Segoe UI"
-                                       FlowDirection="LeftToRight" TextAlignment="Left" VerticalAlignment="Center"/>
+                                       FlowDirection="LeftToRight" TextAlignment="Left" VerticalAlignment="Center"
+                                       Typography.NumeralAlignment="Tabular" MinWidth="{Binding TimeWidth}"/>
                         </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

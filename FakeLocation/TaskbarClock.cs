@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -79,11 +80,14 @@ public class TaskbarClock : Window
         {
             var t = TimeSync.Now(list[i].TzId);
             var cell = new StackPanel { Margin = new Thickness(i == 0 ? 0 : 14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            cell.Children.Add(new TextBlock
+            var time = new TextBlock
             {
                 Text = t.ToString("HH:mm"), Foreground = fg, FontSize = 13, FontWeight = i == 0 ? FontWeights.Bold : FontWeights.SemiBold,
                 HorizontalAlignment = HorizontalAlignment.Center, FlowDirection = FlowDirection.LeftToRight,
-            });
+                TextAlignment = TextAlignment.Center, MinWidth = 40,
+            };
+            Typography.SetNumeralAlignment(time, FontNumeralAlignment.Tabular);
+            cell.Children.Add(time);
             cell.Children.Add(new TextBlock
             {
                 Text = list[i].Name.Replace("📍 ", ""), Foreground = i == 0 ? fg : sub, FontSize = 11,

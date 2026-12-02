@@ -7,7 +7,11 @@ namespace FakeLocation;
 /// <summary>Small always-on-top, draggable clock card (fake location + two chosen cities).</summary>
 public partial class ClockWidget : Window
 {
-    public record Row(string Name, string Time, string Day, double Size, Visibility DayVisibility);
+    public record Row(string Name, string Time, string Day, double Size, Visibility DayVisibility)
+    {
+        // Room for the widest time ("00:00:00" with tabular digits) so the card never changes size.
+        public double TimeWidth => Size * (Time.Length > 5 ? 4.6 : 3.0);
+    }
 
     readonly Func<IReadOnlyList<(string Name, string TzId)>> _clocks;
     readonly Settings _settings;

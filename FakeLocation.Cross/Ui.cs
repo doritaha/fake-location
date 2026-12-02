@@ -9,6 +9,7 @@ namespace FakeLocation;
 static class Ui
 {
     public static readonly FontFamily Font = new("Vazirmatn, Noto Sans Arabic, Noto Naskh Arabic, Noto Sans, DejaVu Sans, Geeza Pro, SF Arabic, Tahoma, Arial");
+    public static FontFeatureCollection Tabular => new() { FontFeature.Parse("tnum") };
     public static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#0E7490"));
     public static readonly IBrush Muted = new SolidColorBrush(Color.Parse("#64748B"));
     public static readonly IBrush Ink = new SolidColorBrush(Color.Parse("#0F172A"));
