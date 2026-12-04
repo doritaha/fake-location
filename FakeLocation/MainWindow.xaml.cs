@@ -17,6 +17,19 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         FitToScreen();
+        // The mouse wheel scrolls the page wherever the pointer is (lists, text boxes, cards),
+        // unless the control under it can still scroll itself in that direction.
+        PreviewMouseWheel += (_, e) =>
+        {
+            for (var d = e.OriginalSource as DependencyObject; d != null && d != Scroller; d = Parent(d))
+            {
+                if (d is System.Windows.Controls.ComboBox { IsDropDownOpen: true }) return;
+                if (d is System.Windows.Controls.ScrollViewer sv && sv.ScrollableHeight > 0 &&
+                    (e.Delta > 0 ? sv.VerticalOffset > 0 : sv.VerticalOffset < sv.ScrollableHeight)) return;
+            }
+            Scroller.ScrollToVerticalOffset(Scroller.VerticalOffset - e.Delta * 0.6);
+            e.Handled = true;
+        };
         // Start at the top (keyboard focus on a lower control would otherwise scroll the page down).
         ContentRendered += (_, _) => Dispatcher.BeginInvoke(() => Scroller.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ContextIdle);
         IsVisibleChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(() => Scroller.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ContextIdle); };
@@ -58,6 +71,11 @@ public partial class MainWindow : Window
         MinWidth = Math.Min(MinWidth, Width);
         MinHeight = Math.Min(MinHeight, Height);
     }
+
+    static DependencyObject? Parent(DependencyObject d) =>
+        d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D
+            ? System.Windows.Media.VisualTreeHelper.GetParent(d)
+            : LogicalTreeHelper.GetParent(d); // Run / text elements inside a TextBlock
 
     static Place? FindPlace(IEnumerable<Place> places, double lat, double lon) =>
         places.Concat(IpMatch.Landmarks).FirstOrDefault(p => Math.Abs(p.Lat - lat) < 1e-5 && Math.Abs(p.Lon - lon) < 1e-5);

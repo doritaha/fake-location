@@ -4,9 +4,10 @@ import io, os, tarfile, zipfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
-OUT = os.path.join(ROOT, "release")
+VERSION = "1.2.4"
+# each version in its own folder, so a release upload in progress is never overwritten
+OUT = os.path.join(ROOT, "release", VERSION)
 EXT = os.path.join(ROOT, "extension")
-VERSION = "1.2.3"
 os.makedirs(OUT, exist_ok=True)
 
 LINUX_INSTALL = r'''#!/bin/sh

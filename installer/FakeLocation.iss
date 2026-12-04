@@ -1,6 +1,6 @@
 ﻿; Inno Setup script — FakeLocation for Windows (per-user install, no admin needed)
 #define AppName "FakeLocation"
-#define AppVersion "1.2.3"
+#define AppVersion "1.2.4"
 
 [Setup]
 AppId={{6D2B6F1E-6C55-4D8E-9C1B-FA4E10C47A01}
@@ -12,7 +12,7 @@ DefaultDirName={localappdata}\Programs\FakeLocation
 DefaultGroupName=FakeLocation
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
-OutputDir=..\release
+OutputDir=..\release\{#AppVersion}
 OutputBaseFilename=FakeLocation-Setup-{#AppVersion}
 Compression=lzma2/max
 SolidCompression=yes

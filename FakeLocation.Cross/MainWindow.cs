@@ -26,7 +26,7 @@ public class MainWindow : Window
     readonly TextBlock _geoText = Ui.Hint("");
     readonly TextBox _coordBox = new() { Watermark = "43.6719, -79.3869  یا لینک نقشه", FlowDirection = FlowDirection.LeftToRight };
     readonly TextBox _nameBox = new() { Watermark = "نام (اختیاری)" };
-    readonly ListBox _list = new() { Height = 230 };
+    readonly ListBox _list = new(); // full height: the page scrolls, not a small box inside it
     readonly ComboBox _c2 = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly ComboBox _c3 = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     readonly TextBlock[] _names = new TextBlock[3], _times = new TextBlock[3], _days = new TextBlock[3];
@@ -222,6 +222,7 @@ public class MainWindow : Window
     {
         _list.ItemsSource = _places;
         ScrollViewer.SetHorizontalScrollBarVisibility(_list, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
+        ScrollViewer.SetVerticalScrollBarVisibility(_list, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
         _list.ItemTemplate = new FuncDataTemplate<Place>((p, _) => new StackPanel
         {
             Margin = new Thickness(4, 3),

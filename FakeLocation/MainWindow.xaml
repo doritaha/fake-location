@@ -230,7 +230,8 @@
             <Border Style="{StaticResource Card}" Margin="0">
                 <StackPanel>
                     <TextBlock Text="⭐ مکان‌ها (دوبار کلیک = اعمال)" Style="{StaticResource Title}"/>
-                    <ListBox x:Name="PlacesList" MouseDoubleClick="PlacesList_DoubleClick" Height="260" Margin="-6,6,-6,0">
+                    <ListBox x:Name="PlacesList" MouseDoubleClick="PlacesList_DoubleClick" Margin="-6,6,-6,0"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <Grid>
