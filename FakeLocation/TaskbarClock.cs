@@ -124,7 +124,9 @@ public class TaskbarClock : Window
             x = (int)(wa.Right * s) - w - 8 - _settings.TaskbarOffset;
             y = (int)(wa.Bottom * s) - h - 8;
         }
-        SetWindowPos(_hwnd, HWND_TOPMOST, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+        // No SWP_SHOWWINDOW: showing is WPF's job, otherwise a hidden clock pops back without WPF knowing.
+        if (!IsVisible) return;
+        SetWindowPos(_hwnd, HWND_TOPMOST, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     double Dpi() => PresentationSource.FromVisual(this)?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
@@ -165,7 +167,7 @@ public class TaskbarClock : Window
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
     static readonly IntPtr HWND_TOPMOST = new(-1);
-    const uint SWP_NOSIZE = 0x1, SWP_NOACTIVATE = 0x10, SWP_SHOWWINDOW = 0x40;
+    const uint SWP_NOSIZE = 0x1, SWP_NOACTIVATE = 0x10;
     const int GWL_EXSTYLE = -20, WS_EX_TOOLWINDOW = 0x80, WS_EX_NOACTIVATE = 0x08000000;
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindow(string cls, string? name);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string cls, string? name);

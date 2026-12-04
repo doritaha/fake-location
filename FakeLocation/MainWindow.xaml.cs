@@ -16,6 +16,10 @@ public partial class MainWindow : Window
     public MainWindow(bool startHidden = false)
     {
         InitializeComponent();
+        FitToScreen();
+        // Start at the top (keyboard focus on a lower control would otherwise scroll the page down).
+        ContentRendered += (_, _) => Dispatcher.BeginInvoke(() => Scroller.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ContextIdle);
+        IsVisibleChanged += (_, _) => { if (IsVisible) Dispatcher.BeginInvoke(() => Scroller.ScrollToTop(), System.Windows.Threading.DispatcherPriority.ContextIdle); };
         foreach (var p in PlaceStore.BuiltIn) _places.Add(p);
         foreach (var p in PlaceStore.LoadCustom()) _places.Add(p);
         PlacesList.ItemsSource = _places;
@@ -37,6 +41,22 @@ public partial class MainWindow : Window
             _ = CheckIpAsync(force: startHidden);
         }
         if (_settings.LastIp != null) IpText.Text = $"آخرین IP: {_settings.LastIp}";
+    }
+
+    /// <summary>
+    /// Never larger than the screen's work area (small laptops, 125–200 % scaling): the content scrolls instead.
+    /// FAKELOCATION_WORKAREA=WxH simulates a smaller screen for testing.
+    /// </summary>
+    void FitToScreen()
+    {
+        var wa = SystemParameters.WorkArea;
+        if (Environment.GetEnvironmentVariable("FAKELOCATION_WORKAREA") is { } sim &&
+            sim.Split('x') is [var sw, var sh] && double.TryParse(sw, out var w) && double.TryParse(sh, out var h))
+            wa = new Rect(0, 0, w, h);
+        Width = Math.Min(Width, wa.Width - 16);
+        Height = Math.Min(Height, wa.Height - 16);
+        MinWidth = Math.Min(MinWidth, Width);
+        MinHeight = Math.Min(MinHeight, Height);
     }
 
     static Place? FindPlace(IEnumerable<Place> places, double lat, double lon) =>
@@ -77,8 +97,11 @@ public partial class MainWindow : Window
             _settings.Save();
             WidgetAlwaysBox.IsChecked = false;
         };
+        _widget.IsVisibleChanged += (_, _) => UpdateToggleButtons();
+        _taskbar.IsVisibleChanged += (_, _) => UpdateToggleButtons();
         StateChanged += (_, _) => UpdateWidget();
         IsVisibleChanged += (_, _) => UpdateWidget();
+        UpdateToggleButtons();
         _clocksReady = true;
         try { TimeSync.SetTaskbarClocks(TimeSync.ByName(_settings.Clock2), TimeSync.ByName(_settings.Clock3)); } catch { }
         _clockTimer.Tick += (_, _) => UpdateClocks();
@@ -154,8 +177,37 @@ public partial class MainWindow : Window
         UpdateWidget();
     }
 
-    void ShowWidget_Click(object sender, RoutedEventArgs e) => _widget?.Show();
-    void ShowTaskbar_Click(object sender, RoutedEventArgs e) => _taskbar?.Show();
+    // On/off buttons. Turning one off also clears its "always" option, otherwise it would come straight back.
+    void ShowWidget_Click(object sender, RoutedEventArgs e)
+    {
+        if (_widget is null) return;
+        if (_widget.IsVisible)
+        {
+            _widget.Hide();
+            if (_settings.WidgetAlways) { _settings.WidgetAlways = false; _settings.Save(); WidgetAlwaysBox.IsChecked = false; }
+        }
+        else _widget.Show();
+        UpdateToggleButtons();
+    }
+
+    void ShowTaskbar_Click(object sender, RoutedEventArgs e)
+    {
+        if (_taskbar is null) return;
+        if (_taskbar.IsVisible)
+        {
+            _taskbar.Hide();
+            if (_settings.TaskbarAlways) { _settings.TaskbarAlways = false; _settings.Save(); TaskbarAlwaysBox.IsChecked = false; }
+        }
+        else _taskbar.Show();
+        UpdateToggleButtons();
+    }
+
+    void UpdateToggleButtons()
+    {
+        if (_widget is null || _taskbar is null) return;
+        WidgetBtn.Content = _widget.IsVisible ? "ویجت شناور: روشن ✓ (کلیک = خاموش)" : "ویجت شناور: خاموش (کلیک = روشن)";
+        TaskbarBtn.Content = _taskbar.IsVisible ? "ساعت نوار ابزار: روشن ✓ (کلیک = خاموش)" : "ساعت نوار ابزار: خاموش (کلیک = روشن)";
+    }
 
     void Clock_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -244,6 +296,12 @@ public partial class MainWindow : Window
             if (!force && ip.Ip == _settings.LastIp && LocationCore.GetFake() != null)
             {
                 IpText.Text = $"IP: {ip.Ip} — {ip.City}، {ip.Country} (بدون تغییر)";
+                return;
+            }
+            if (IpMatch.IsHomeCountry(ip, _settings.HomeCountry))
+            {
+                // The real (non-VPN) IP: moving the fake location there would reveal the real city.
+                IpText.Text = $"IP: {ip.Ip} — {ip.City}، {ip.Country}\nاین IP مال کشور خودتان ({ip.Country}) است؛ VPN وصل نیست یا این برنامه از VPN رد نمی‌شود. لوکیشن عوض نشد.";
                 return;
             }
             var m = IpMatch.Nearest(ip, _places.Where(p => !p.BuiltIn));
@@ -359,6 +417,15 @@ public partial class MainWindow : Window
             MessageBox.Show(this, ex.Message, "خطا", MessageBoxButton.OK, MessageBoxImage.Error,
                 MessageBoxResult.OK, MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
             return;
+        }
+        // A place picked by hand wins: stop the IP mode from replacing it on the next IP change.
+        if (_settings.AutoIp)
+        {
+            _settings.AutoIp = false;
+            _settings.Save();
+            AutoIpBox.IsChecked = false;
+            _ipTimer.Stop();
+            IpText.Text = "هماهنگی خودکار با IP خاموش شد، چون مکان را خودتان انتخاب کردید. برای روشن کردن دوباره، تیکش را بزنید.";
         }
         await RefreshAsync();
     }

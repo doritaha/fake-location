@@ -9,6 +9,8 @@ public class Settings
     /// <summary>Keep the fake location on the landmark nearest to the current public (VPN) IP.</summary>
     public bool AutoIp { get; set; }
     public string? LastIp { get; set; }
+    /// <summary>Country code of the real (non-VPN) connection: IP mode never moves the location there.</summary>
+    public string HomeCountry { get; set; } = "IR";
 
     /// <summary>Windows time zone follows the fake location.</summary>
     public bool SyncClock { get; set; } = true;

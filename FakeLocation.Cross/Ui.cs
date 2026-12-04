@@ -38,10 +38,11 @@ static class Ui
         return s;
     }
 
-    public static StackPanel Row(params Control[] children)
+    /// <summary>Items side by side that wrap to the next line on narrow windows.</summary>
+    public static WrapPanel Row(params Control[] children)
     {
-        var s = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        foreach (var c in children) s.Children.Add(c);
+        var s = new WrapPanel { Orientation = Orientation.Horizontal };
+        foreach (var c in children) { c.Margin = new Thickness(0, 0, 8, 6); s.Children.Add(c); }
         return s;
     }
 
@@ -57,10 +58,20 @@ static class Ui
         return b;
     }
 
-    public static CheckBox Check(string text, bool value, Action<bool> changed)
+    /// <summary>On/off switch with its label on the same line (label wraps), instead of a classic checkbox.</summary>
+    public static Control Check(string text, bool value, Action<bool> changed) => Check(text, value, changed, out _);
+
+    public static Control Check(string text, bool value, Action<bool> changed, out ToggleSwitch sw)
     {
-        var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = value };
-        c.IsCheckedChanged += (_, _) => changed(c.IsChecked == true);
-        return c;
+        var s = new ToggleSwitch { OnContent = null, OffContent = null, IsChecked = value, VerticalAlignment = VerticalAlignment.Center, MinWidth = 0 };
+        s.IsCheckedChanged += (_, _) => changed(s.IsChecked == true);
+        var label = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        label.PointerPressed += (_, _) => s.IsChecked = s.IsChecked != true; // clicking the text toggles too
+        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 1) };
+        g.Children.Add(s);
+        Grid.SetColumn(label, 1);
+        g.Children.Add(label);
+        sw = s;
+        return g;
     }
 }

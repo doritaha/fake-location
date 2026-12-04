@@ -159,10 +159,17 @@ public static class IpMatch
         return new Match(ip, new Place(name, Math.Round(ip.Lat, 5), Math.Round(ip.Lon, 5)), 0);
     }
 
-    /// <summary>Look up the IP and set the Windows location to its nearest landmark.</summary>
-    public static async Task<Match> ApplyAsync(IEnumerable<Place>? extra = null, CancellationToken ct = default)
+    /// <summary>True when the IP is in the user's own country (VPN off): the fake location must not follow it.</summary>
+    public static bool IsHomeCountry(IpInfo ip, string? home) =>
+        !string.IsNullOrWhiteSpace(home) && string.Equals(ip.Country.Trim(), home.Trim(), StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Look up the IP and set the location to its nearest landmark (never in the home country).</summary>
+    public static async Task<Match> ApplyAsync(IEnumerable<Place>? extra = null, CancellationToken ct = default, string? home = "IR")
     {
-        var m = Nearest(await LookupAsync(ct), extra);
+        var ip = await LookupAsync(ct);
+        if (IsHomeCountry(ip, home))
+            throw new InvalidOperationException($"IP {ip.Ip} is in {ip.Country} (VPN off?) — location not changed");
+        var m = Nearest(ip, extra);
         LocationCore.SetFake(m.Place.Lat, m.Place.Lon);
         return m;
     }

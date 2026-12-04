@@ -205,6 +205,8 @@ public class Settings
 {
     public bool AutoIp { get; set; }
     public string? LastIp { get; set; }
+    /// <summary>Real (non-VPN) country: IP mode never moves the location there.</summary>
+    public string HomeCountry { get; set; } = "IR";
     // macOS asks for the admin password on every time-zone change, so it is opt-in there.
     public bool SyncClock { get; set; } = !OperatingSystem.IsMacOS();
     public string Clock2 { get; set; } = "تهران";

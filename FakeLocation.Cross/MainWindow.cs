@@ -19,7 +19,7 @@ public class MainWindow : Window
     bool _ipBusy;
 
     readonly TextBlock _fakeText = new() { Foreground = Brushes.White, FontSize = 17, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap };
-    readonly TextBlock _coordText = new() { Foreground = new SolidColorBrush(Color.Parse("#E0F2FE")), FontSize = 13, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Right };
+    readonly TextBlock _coordText = new() { Foreground = new SolidColorBrush(Color.Parse("#E0F2FE")), FontSize = 13, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left };
     readonly TextBlock _statusText = new() { Foreground = new SolidColorBrush(Color.Parse("#D6E4F0")), FontSize = 12.5, TextWrapping = TextWrapping.Wrap };
     readonly TextBlock _ipText = Ui.Hint("");
     readonly TextBlock _parseText = Ui.Hint("");
@@ -49,7 +49,8 @@ public class MainWindow : Window
         Content = new ScrollViewer { Content = new StackPanel { Margin = new Thickness(18), Children = { Header(), ClocksCard(), SystemCard(), ManualCard(), PlacesCard() } } };
 
         PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) UpdateBar(); };
-        Opened += (_, _) => { Refresh(); UpdateBar(); };
+        Opened += (_, _) => { FitToScreen(); Refresh(); UpdateBar(); };
+        _bar.PropertyChanged += (_, e) => { if (e.Property == IsVisibleProperty) UpdateBarButton(); };
         Closing += (_, _) => _bar.Close();
 
         _clockTimer.Tick += (_, _) => UpdateClocks();
@@ -58,6 +59,47 @@ public class MainWindow : Window
         if (_settings.AutoIp) { _ipTimer.Start(); _ = CheckIpAsync(false); }
         if (_settings.LastIp != null) _ipText.Text = "آخرین IP: " + _settings.LastIp;
     }
+
+    /// <summary>Never larger than the screen's work area; content scrolls instead. FAKELOCATION_WORKAREA=WxH simulates a small screen.</summary>
+    void FitToScreen()
+    {
+        var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+        if (screen is null) return;
+        double w = screen.WorkingArea.Width / screen.Scaling, h = screen.WorkingArea.Height / screen.Scaling;
+        if (Environment.GetEnvironmentVariable("FAKELOCATION_WORKAREA") is { } sim &&
+            sim.Split('x') is [var sw, var sh] && double.TryParse(sw, out var tw) && double.TryParse(sh, out var th)) { w = tw; h = th; }
+        // Width/Height are the client area: leave room for the title bar and borders too.
+        double frameW = Math.Max(0, (FrameSize?.Width ?? Bounds.Width) - ClientSize.Width);
+        double frameH = Math.Max(0, (FrameSize?.Height ?? Bounds.Height) - ClientSize.Height);
+        Width = Math.Min(Width, w - 16 - frameW);
+        Height = Math.Min(Height, h - 16 - frameH);
+        MinWidth = Math.Min(MinWidth, Width);
+        MinHeight = Math.Min(MinHeight, Height);
+        var wa = screen.WorkingArea;
+        Position = new PixelPoint(wa.X + (int)((wa.Width - Width * screen.Scaling) / 2), wa.Y + (int)((wa.Height - Height * screen.Scaling) / 2));
+    }
+
+    Button? _barBtn;
+
+    void UpdateBarButton()
+    {
+        if (_barBtn != null)
+            _barBtn.Content = _bar.IsVisible ? "نوار ساعت: روشن ✓ (کلیک = خاموش)" : "نوار ساعت: خاموش (کلیک = روشن)";
+    }
+
+    void ToggleBar()
+    {
+        if (_bar.IsVisible)
+        {
+            _bar.Hide();
+            if (_settings.BarAlways) { _settings.BarAlways = false; _settings.Save(); if (_barAlwaysBox != null) _barAlwaysBox.IsChecked = false; }
+        }
+        else _bar.Show();
+        UpdateBarButton();
+    }
+
+    ToggleSwitch? _barAlwaysBox;
+    ToggleSwitch? _autoIpBox;
 
     // ---------- sections ----------
 
@@ -106,7 +148,7 @@ public class MainWindow : Window
                 Background = new SolidColorBrush(Color.Parse(i == 0 ? "#ECFEFF" : "#F8FAFC")),
                 BorderBrush = new SolidColorBrush(Color.Parse(i == 0 ? "#A5F3FC" : "#E2E8F0")),
                 BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 8), Margin = new Thickness(4, 0),
-                Child = new StackPanel { Spacing = 4, Children = { top, _times[i], _days[i] } },
+                Child = new StackPanel { Spacing = 4, Children = { top, new Viewbox { Child = _times[i], StretchDirection = StretchDirection.DownOnly }, _days[i] } },
             };
             Grid.SetColumn(tile, i);
             grid.Children.Add(tile);
@@ -116,8 +158,11 @@ public class MainWindow : Window
         string tzHint = OperatingSystem.IsMacOS()
             ? "ساعت سیستم با منطقه زمانی لوکیشن جعلی هماهنگ شود (مک هر بار رمز ادمین می‌خواهد)"
             : "ساعت سیستم خودکار با منطقه زمانی لوکیشن جعلی هماهنگ شود";
+        _barBtn = Ui.Btn("نوار ساعت: خاموش (کلیک = روشن)", ToggleBar);
+        var barAlwaysRow = Ui.Check("نوار سه ساعت همیشه روی صفحه باشد", _settings.BarAlways, v => { _settings.BarAlways = v; _settings.Save(); UpdateBar(); }, out var barSw);
+        _barAlwaysBox = barSw;
         return Ui.Card(
-            new Grid { Children = { Ui.Title("🕒 ساعت‌ها"), new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, Children = { Ui.Btn("نمایش نوار ساعت", () => _bar.Show()) } } } },
+            new WrapPanel { Children = { Ui.Title("🕒 ساعت‌ها"), new Border { Width = 16 }, _barBtn } },
             grid,
             Ui.Check(tzHint, _settings.SyncClock, v =>
             {
@@ -125,7 +170,7 @@ public class MainWindow : Window
                 if (v && LocationCore.GetFake() is { } f) Try(() => TimeSync.ApplyFor(f.Lat, f.Lon));
             }),
             Ui.Check("وقتی برنامه کوچک شد، نوار سه ساعت روی صفحه بیاید", _settings.BarOnMinimize, v => { _settings.BarOnMinimize = v; _settings.Save(); UpdateBar(); }),
-            Ui.Check("نوار سه ساعت همیشه روی صفحه باشد", _settings.BarAlways, v => { _settings.BarAlways = v; _settings.Save(); UpdateBar(); }),
+            barAlwaysRow,
             Ui.Hint(OperatingSystem.IsMacOS()
                 ? "نوار ساعت را با موس کنار Dock یا زیر نوار منو بکشید؛ جایش ذخیره می‌شود."
                 : "نوار ساعت را با موس روی پنل یا هر جای صفحه بکشید؛ جایش ذخیره می‌شود."));
@@ -148,7 +193,8 @@ public class MainWindow : Window
         {
             _settings.AutoIp = v; _settings.Save();
             if (v) { _ipTimer.Start(); _ = CheckIpAsync(true); } else _ipTimer.Stop();
-        }));
+        }, out var autoSw));
+        _autoIpBox = autoSw;
         _ipBtn = Ui.Btn("الان با IP تنظیم کن", async () => await CheckIpAsync(true), primary: true);
         items.Add(Ui.Row(_ipBtn, _ipText));
         items.Add(Ui.Hint("Chrome / Edge / Brave: افزونه FakeLocation (پوشه extension) را با Load unpacked نصب کنید؛ خودکار با همین برنامه هماهنگ می‌شود."));
@@ -175,13 +221,14 @@ public class MainWindow : Window
     Control PlacesCard()
     {
         _list.ItemsSource = _places;
+        ScrollViewer.SetHorizontalScrollBarVisibility(_list, Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled);
         _list.ItemTemplate = new FuncDataTemplate<Place>((p, _) => new StackPanel
         {
             Margin = new Thickness(4, 3),
             Children =
             {
-                new TextBlock { Text = p?.Name, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = p is null ? "" : $"{LocationCore.Fmt(p.Lat)}, {LocationCore.Fmt(p.Lon)}", FontSize = 12, Foreground = Ui.Muted, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Right },
+                new TextBlock { Text = "📍 " + p?.Name, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = p is null ? "" : $"{LocationCore.Fmt(p.Lat)}, {LocationCore.Fmt(p.Lon)}", FontSize = 12, Foreground = Ui.Muted, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left },
             },
         });
         _list.DoubleTapped += (_, _) => { if (_list.SelectedItem is Place p) Apply(p.Lat, p.Lon); };
@@ -254,6 +301,13 @@ public class MainWindow : Window
     void Apply(double lat, double lon)
     {
         Try(() => LocationCore.SetFake(lat, lon));
+        // A place picked by hand wins: stop the IP mode from replacing it.
+        if (_settings.AutoIp)
+        {
+            _settings.AutoIp = false; _settings.Save(); _ipTimer.Stop();
+            if (_autoIpBox != null) _autoIpBox.IsChecked = false;
+            _ipText.Text = "هماهنگی خودکار با IP خاموش شد، چون مکان را خودتان انتخاب کردید.";
+        }
         Refresh();
     }
 
@@ -287,6 +341,11 @@ public class MainWindow : Window
             if (!force && ip.Ip == _settings.LastIp && LocationCore.GetFake() != null)
             {
                 _ipText.Text = $"IP: {ip.Ip} — {ip.City}، {ip.Country} (بدون تغییر)";
+                return;
+            }
+            if (IpMatch.IsHomeCountry(ip, _settings.HomeCountry))
+            {
+                _ipText.Text = $"IP: {ip.Ip} — {ip.City}، {ip.Country}\nاین IP مال کشور خودتان ({ip.Country}) است؛ VPN وصل نیست. لوکیشن عوض نشد.";
                 return;
             }
             var m = IpMatch.Nearest(ip, _places.Where(p => !p.BuiltIn));

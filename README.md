@@ -20,7 +20,7 @@ public IP (VPN exit), syncs the system time zone, and shows three city clocks on
 
 | سیستم | فایل | نصب |
 |---|---|---|
-| ویندوز ۱۰ (2004+) / ۱۱، x64 | `FakeLocation-Setup-1.2.2.exe` | دوبار کلیک. بدون ادمین، .NET لازم نیست. حذف از Settings › Apps |
+| ویندوز ۱۰ (2004+) / ۱۱، x64 | `FakeLocation-Setup-1.2.3.exe` | دوبار کلیک. بدون ادمین، .NET لازم نیست. حذف از Settings › Apps |
 | لینوکس x64 | `FakeLocation-linux-x64.tar.gz` | `tar xzf FakeLocation-linux-x64.tar.gz && cd FakeLocation-linux-x64 && ./install.sh` |
 | مک Apple Silicon (M1…M4) | `FakeLocation-macOS-AppleSilicon.zip` | باز کردن zip ← راست‌کلیک روی `install-mac.command` ← Open |
 | مک Intel | `FakeLocation-macOS-Intel.zip` | همان |
@@ -115,7 +115,7 @@ python ..\installer\package_unix.py      # → release/
 - نکته شبکه: بعضی کلاینت‌های VPN سوکت‌های IPv6/dual-mode را می‌بندند (خطای 10013)، برای همین درخواست IP اول با IPv4 است.
 - سرویس‌های IP: ipinfo.io، ipwho.is، ip-api.com (به‌ترتیب).
 
-## وضعیت تست (نسخه 1.2.2)
+## وضعیت تست (نسخه 1.2.3)
 - Firefox: تست شده (Firefox با user.js ساخته‌شده توسط برنامه، `navigator.geolocation` = 43.67193, -79.38689).
 - ویندوز ۱۱: کامل (Default location، قفل، هماهنگی با IP، منطقه زمانی، ساعت نوار ابزار، ویجت، نصب‌کننده نصب/حذف بی‌صدا، افزونه روی Edge).
 - لینوکس و مک: رابط کاربری، فارسی، ساعت‌ها و هماهنگی IP روی ویندوز اجرا و تست شده؛ فرمت فایل‌ها (ELF / Mach-O) و مجوز اجرا بررسی شده؛

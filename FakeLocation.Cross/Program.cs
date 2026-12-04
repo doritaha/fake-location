@@ -62,6 +62,10 @@ public class App : Application
     public override void Initialize()
     {
         Styles.Add(new FluentTheme());
+        // App teal instead of the OS accent (orange/blue) for switches, focus and selection.
+        var teal = Avalonia.Media.Color.Parse("#0E7490");
+        foreach (var k in new[] { "SystemAccentColor", "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorLight1" })
+            Resources[k] = teal;
         RequestedThemeVariant = Avalonia.Styling.ThemeVariant.Light;
     }
 
